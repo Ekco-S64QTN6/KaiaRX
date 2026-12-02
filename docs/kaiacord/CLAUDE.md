@@ -16,7 +16,10 @@ inference on a single RTX 3060 12 GB.
 end-to-end-encryption protocol for all non-stage voice on 2 March 2026; a client without it is
 refused at the handshake with close code 4017 and can never join a voice channel. 2.6.4 has no
 DAVE support at all, so `!music` fails with five retries and "Not connected to voice" whatever
-the bot does. This file said 2.6.4 until September 2026 — check `requirements.txt`, not here.
+the bot does. This file said 2.6.4 until September 2026 — check `requirements.txt`, not here. `davey`
+stays below 0.2 until a discord.py calls its `prepare_transition`/`execute_transition`: with 2.7.1, 0.2 encrypts every
+frame under a key no listener holds, so a set plays and nobody hears it, with nothing logged (28 Nov – 2 Dec; the lock had
+moved it). A lock regenerated without a pin moves such versions: read every line of its diff, and change only what you meant to.
 
 | Subsystem | Where | Summary |
 |:--|:--|:--|
@@ -346,7 +349,7 @@ Verified 2026-11-10: **369 monsters**, **395 gear + 58 consumables = 453 items**
 - **A tool that rewrites a log the bot appends to takes `atomic_write.append_lock(path)`, re-reads, and writes
   only if the file is unchanged.** Metadata enrichment held a file for the length of a model call and then
   wrote its old copy back over the turns appended meanwhile; `enrich_metadata` and `compact_user_logs` now skip
-  a file that moved and leave it for the next pass.
+  a file that moved and leave it for the next pass (`atomic_write.rewrite_if_unchanged` does all of it).
 - **Appends to a user log are serialised by a sidecar `flock`.** `append_atomic` and the RAG
   interaction logger (`_write_interaction_to_disk`) both lock `.<log name>.append.lock` beside the
   log and decide "first write, add the header" inside the lock — two worker threads each carried
@@ -442,6 +445,13 @@ and repair is the heaviest-weighted line in her relationship notes. Use
 result against real data (`memory/relationships/`, `knowledge_base/user_logs/`) before
 trusting it. The same audit found the curiosity scanner reading the user's *forum* folder and
 quoting Kaia's own lines back as theirs, and memory anchors injecting "you remember None".
+
+**A Discord reply to a line of hers is conversation, never "pointing".** `pointed_at` is for a message of someone
+else's, a link or a card handed to her with a few words. Until 2 Dec "Hey" in reply to her own "hey ekco." counted: intent
+and retrieval were read from her quoted line (24k characters of noise) and the prompt asked for "your take on it", so she
+gave 84 to 372 words on whatever was in the window. `ctx.replies_to_her` (`ContextEnricher.replies_to_her`, by id; an
+embed-only card of hers does not count) keeps the turn's own words in charge; "hey" or "?" under her line has its own
+note. Probe: `hey_under_hello` (`reply_to` in `replay_turns.py`).
 
 **What is persisted is what the user typed.** Channel history, the user log and the fine-tune
 corpus all store `sanitizer.summarize_link_context(ctx.sanitized_content)`: the `[REPLYING_TO]`
@@ -764,6 +774,11 @@ quotes and stage directions keep their lines) and runs in what she sends and in 
 not finished until the logs match it:** her logged turns are retrieved and her recent ones are the template, so
 `tools/maintenance/clean_kaia_turns.py` runs the same filters over her turns in `user_logs/`, channel memory and
 her board posts (a person's turns are never touched; it refuses while the bot runs), then reindex.
+From 30 Nov her long replies were five to eight paragraphs of "i keep thinking about…", "it's funny how…", "i keep
+wondering if…" (three or more in 19% of replies, under 1% before). A shown window with `MUSING_REPEATS` of them loses them
+(`without_musing`; a reply's first paragraph and any other paragraph stay): 8 turns of 1 Dec replayed, 24 replies a side,
+0.92 such paragraphs a reply down to 0.04 and a median of 170 words to 113. A bare grade ("a crucial refinement.") has the
+verdict's opener key.
 On 2 Nov a half-sentence copied from a quip, "the thing about those old…", stood in ten replies in a morning (five words:
 under the six-word key, and no stock vocabulary), and "the cycles of decline. the patterns of collapse." runs reached 38%
 of her replies (under 2% before mid-October). `detemplate_history` drops any short line she has used twice in the window
@@ -1022,8 +1037,8 @@ that are easy to break:
   transition: taste is judged by listening, not by a test.
 - **Every audio-derived cache is keyed by `audio_identity.audio_signature`** (a BLAKE2 of the whole
   payload, tags excluded), not path or mtime. Changing what the identity is invalidates every cache
-  keyed by it — the graph's measured pairs and the beat ticks, which cannot be found again while
-  Essentia is missing from the system Python — so it ships with a migration
+  keyed by it — the graph's measured pairs (hours of CPU) and the beat ticks (Essentia, run from
+  `.venv/essentia`) — so it ships with a migration
   (`tools/maintenance/migrate_record_identity.py`).
 - **None of it runs in the 20 ms callback:** profiles, hashing and planning are on worker threads or
   `records_graph.py`'s process.
@@ -1596,7 +1611,8 @@ retrieval never reported:
   `include_news=False`, and the scorer drops every news node then — the corpus that costs a
   Gemini call a day was never retrieved. News is included when the turn asks about it; a turn
   asking for what is *current* is also offered the newest briefs on its topic
-  (`_latest_news_candidates`), and one that names its period ("in June") is not decayed by age.
+  (`_latest_news_candidates`; with no topic, "anything interesting in the news today?", at the pool's best
+  score, since a timeless transcript outranked the day's brief), and one that names its period ("in June") is not decayed by age.
   And four words or fewer meant casual, which searches only profiles and logs, so "who wrote
   Neuromancer?" never reached the book — `_is_short_question` keeps real short questions out of
   that bucket. Check a change here by asking the index real questions, not by reading scores.
