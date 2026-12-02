@@ -29,7 +29,7 @@ moved it). A lock regenerated without a pin moves such versions: read every line
 | **Music** | `utils/audio/` | Live-coded sets in a voice channel, driving Strudel in a real browser; `!music records` mixes the local library with a playable DJ booth. No LLM, no GPU — see [§7](#7-music-engine). |
 | **Social & forum** | `utils/social/` | Project 1999 forum client, moderation queue, Bluesky/X, each behind its own enable flag. |
 | **Monitoring** | `utils/infrastructure/monitoring/`, `utils/admin/` | Curses dashboard (`btop_dashboard_v2.py`); KAIA // OPS, the read-only browser dashboard in its own process — see [§9](#kaia--ops). |
-| **News** | `utils/news/` | Daily briefs filed into `knowledge_base/news/`. The generator (`tools/maintenance/update_kaia_news.py`) calls the Gemini API with Google Search grounding — the only path that sends anything *of hers* off the machine. `utils/news/` itself only reads what was filed. |
+| **News** | `utils/news/` | Daily briefs filed into `knowledge_base/news/`. The generator (`tools/maintenance/update_kaia_news.py`) writes each from public feeds (`utils/news/feeds.py`): a publisher's headline and the opening of its own summary, named, nothing generated and no key. (Gemini with Google Search wrote them until 1 December 2026, when Google ended search for keys without billing.) `brief.py` reads what was filed. |
 | **Radio** | `utils/radio/` | `!skyking` (military EAMs from eam.watch), `!numbers` (number-station schedule from Priyom), `!radio` (scheduled KiwiSDR recording, CPU transcription, live listening in voice), `!scanner` (a local RTL-SDR's nightly waterfall watch and frequency ledger; `!scanner dash` is KAIA//RX, its receiver dashboard). Feeds polled every `radio.poll_hours` (6); history in `memory/radio/`. `!nightshift` is a button panel over all of it. See §7. |
 | **Sky** | `utils/sky/` | `!iss`, `!nasa`, `!earth`, `!spaceweather`, `!rocks`, `!launch`, `!quake`, `!sky`. Public feeds fetched on request and cached per feed; passes and the night sky computed locally (Skyfield). Every radio/sky box ends with the theme's small print from `utils/commands/nightshift.py`. |
 | **LoRA fine-tune** | `finetune/` | Numbered pipeline (`01_convert_logs.py` → `05c_evaluate_persona.py`), driven by `scripts/run_finetune.sh`. Trains a persona adapter on her own logs and exports GGUF for Ollama. Off the runtime path — see [§16](#16-fine-tuning). |
@@ -1023,6 +1023,10 @@ that are easy to break:
 - **Two beats play together only when `mixcheck` measures them locking**; otherwise an echo-out, never a
   bare cut. Anything that rebuilds a `Next` uses `dataclasses.replace` (its `source` decides whether a pick
   may be swapped).
+- **A lock is not a pairing.** A band's record never steps into a club record unless one of them is a remix
+  (`library.kinds`/`clash`; the set builder and the live pick both use it), and that reads the catalog's genre:
+  after adding records run `tools/maintenance/record_genres.py`, then rebuild the sets. "Electronic" is what the
+  analysis files when it found nothing, which is how Modest Mouse came to sit between two dance records.
 - **Stretch with rubberband, not `atempo`**; key shifts keep formants. Levels are LUFS, raised only as far
   as true peak allows.
 - **Check a mix change on click tracks through the real `CrossfadeSource`**, and a booth change by driving
@@ -1227,7 +1231,9 @@ unsupported or unterminated quotes is rejected before persistence or broadcast.
 cross-posted, and it names them: `harden` strips a leading name from any reply, which sent "been quiet without you
 around." to the channel addressed to nobody, so `kaia_proactive.addressed_to` runs after the filters. Key that on `trigger_type == "absence"`, not on `target_user` being set —
 `conversation_followup`, `personal_memory` and `anchor_callback` populate that field with the
-person the thought is *about*.
+person the thought is *about*. `last_seen` is when someone spoke *to her*; absence also reads `last_posted`
+(`mark_posted`, any server post she can see): Tenno had posted six times in the three days before she told the
+channel they hadn't been around (28 Nov).
 
 **Posting to a public feed needs a literal `true`.** `cross_posts` compares with `is True`:
 a MagicMock config answers every key with something truthy, and a test reached the real Bluesky
@@ -1608,8 +1614,8 @@ retrieval never reported:
   supermarket hacks and Brave New World. On an ordinary turn a document only the vector search found is dropped; a question
   keeps the nearest two. Known-answer questions (`compare_book_chunking.QUESTIONS`) found the same 12 of 16 before and after.
 - **Retrieval, not just indexing, decides what she can know.** Chat always passed
-  `include_news=False`, and the scorer drops every news node then — the corpus that costs a
-  Gemini call a day was never retrieved. News is included when the turn asks about it; a turn
+  `include_news=False`, and the scorer drops every news node then — the corpus written
+  every day was never retrieved. News is included when the turn asks about it; a turn
   asking for what is *current* is also offered the newest briefs on its topic
   (`_latest_news_candidates`; with no topic, "anything interesting in the news today?", at the pool's best
   score, since a timeless transcript outranked the day's brief), and one that names its period ("in June") is not decayed by age.
