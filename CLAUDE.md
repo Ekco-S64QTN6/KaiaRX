@@ -25,9 +25,9 @@ So, for a shared file:
 - **Don't rename or move it** without doing the same in Kaiacord (and `sync.json`).
 - **It must still work inside Kaiacord**, where `discord` is the real library and the bot,
   Ollama and the voice thread are running. Kaiacord's rules for this code apply here
-  unchanged: read `docs/kaiacord/CLAUDE.md` (a read-only copy, refreshed by `sync.py pull`):
-  §7 "The local scanner" and the radio/KiwiSDR paragraphs, §9 (logging, telemetry that
-  lies, check the payload), §11 (working practice).
+  unchanged: read `docs/kaiacord/CLAUDE.md` and `docs/kaiacord/radio.md` (read-only copies,
+  refreshed by `sync.py pull`): §7's radio paragraph and the whole of `radio.md` (the scanner,
+  KiwiSDR, KAIA//RX), §9 (logging, check the payload), §11 (working practice).
 - New shared files: add them in Kaiacord first (or here, then list them in `sync.json`
   and push), so both sides have them.
 

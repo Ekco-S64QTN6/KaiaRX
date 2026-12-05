@@ -47,6 +47,7 @@
   "utils/radio/overnight.py"
  ],
  "reference": {
-  "CLAUDE.md": "docs/kaiacord/CLAUDE.md"
+  "CLAUDE.md": "docs/kaiacord/CLAUDE.md",
+  "docs/03-architecture/radio.md": "docs/kaiacord/radio.md"
  }
 }
