@@ -48,7 +48,7 @@
  "utils/infrastructure/logging/unified_logging.py": "4ef81559b3ca78877b0983a8c0cac227b9ad0a62bec2628c863cf47dbbc361b1",
  "utils/infrastructure/monitoring/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
  "utils/infrastructure/monitoring/async_task_registry.py": "281b0a35ac70a081d1dbd0f97bb5309edde930015f175d14cc58a0d167b74584",
- "utils/infrastructure/monitoring/telemetry_paths.py": "f8042f4b80c2f8bec1babbeb3056525d72cfbe4eefe916b20d893ccb84106452",
+ "utils/infrastructure/monitoring/telemetry_paths.py": "c712651641cd9c089a09854d33954c9bb9acee75d7bc35ebb1fba0759736f538",
  "utils/infrastructure/system/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
  "utils/infrastructure/system/app_window.py": "8ad61d73d6805ee0fdbf6901bf95710a4485e237622ff196e058f077fbd3f4e1",
  "utils/infrastructure/system/gc_quiet.py": "acd1bbc333553b99572a45c019df742ebffb819f678d3d5507eaec8ab07225b9",
