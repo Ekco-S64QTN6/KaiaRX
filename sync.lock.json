@@ -45,7 +45,7 @@
  "utils/infrastructure/logging/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
  "utils/infrastructure/logging/kaia_logger.py": "7d36e45fbeb3cf1c0b13cf525eff473bb1b57e2a5f4b4c7577d22dcb6e5c6b23",
  "utils/infrastructure/logging/log_sanitize.py": "eef25e36dc50a0021793a80edbeb68ea46121b9b8accf66c8a2ffff5017caabc",
- "utils/infrastructure/logging/unified_logging.py": "4ef81559b3ca78877b0983a8c0cac227b9ad0a62bec2628c863cf47dbbc361b1",
+ "utils/infrastructure/logging/unified_logging.py": "53820991a82032cdcbe9d56a72079c6b45cac43a336ccbe40665af656083d5d6",
  "utils/infrastructure/monitoring/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
  "utils/infrastructure/monitoring/async_task_registry.py": "281b0a35ac70a081d1dbd0f97bb5309edde930015f175d14cc58a0d167b74584",
  "utils/infrastructure/monitoring/telemetry_paths.py": "c712651641cd9c089a09854d33954c9bb9acee75d7bc35ebb1fba0759736f538",
