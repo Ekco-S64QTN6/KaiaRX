@@ -1644,9 +1644,14 @@ retrieval never reported:
 - **News and dreams are dated by their filename.** `timestamp` was the file mtime, and
   enrichment rewrites old briefs, so recency could not tell February from yesterday.
 - **The top-k is not filled with padding** (`kaia_rag_query.without_padding`). Every chunk scores 0.8 or better on cosine
-  alone, so keyword hits (1.1 and up) were topped up with whatever was nearest: "how many e's are in strawberry" brought
-  supermarket hacks and Brave New World. On an ordinary turn a document only the vector search found is dropped; a question
-  keeps the nearest two. Known-answer questions (`compare_book_chunking.QUESTIONS`) found the same 12 of 16 before and after.
+  alone, and fusion ranks rather than scores, so the best keyword hit came first however little it matched: "how many e's
+  are in strawberry" brought supermarket hacks, "yes." the Hitchhiker's Guide. On an ordinary turn a document only one of the
+  two searches found is dropped; a question keeps the nearest two by meaning and a keyword hit on its topic
+  (`SimpleBM25Retriever.on_topic`). A person's own name in their message is not searched for in the knowledge index: the same
+  three files came back on 90 of 260 real turns. Measure a change on real turns (what was served, old against new, read) and
+  on known-answer questions (`compare_book_chunking.QUESTIONS`) both: 3 Dec, 7.9 chunks a turn to 5.7, 80 of 100 right to 84.
+- **People are found by the name they go by** (`names_people_go_by`): the folder keeps the name someone first had, so
+  "who is guardngnowm?" and "tell me about tenno" reached nothing of theirs.
 - **Retrieval, not just indexing, decides what she can know.** Chat always passed
   `include_news=False`, and the scorer drops every news node then — the corpus written
   every day was never retrieved. News is included when the turn asks about it; a turn
@@ -1945,7 +1950,7 @@ it here.
 | RAG system | `docs/03-architecture/rag-system.md` |
 | GPU management | `docs/03-architecture/gpu-management.md` |
 | Testing | `docs/04-development/testing.md`, `tools/tests/README.md` |
-| TTRPG spec | `docs/ttrpg/aethelgard_system.md` — **read before touching combat** |
+| TTRPG spec | `docs/ttrpg/aethelgard_system.md` — **read before touching combat**; after editing it or the lore bible, `tools/maintenance/sync_ttrpg_docs.py --apply` (she answers from copies git ignores) |
 | TTRPG balance | `docs/ttrpg/aethelgard_system.md` (Balance targets) · open work: `docs/ROADMAP.md` |
 | Records & DJ booth | `docs/03-architecture/records-and-booth.md`, and `records-what-was-tried.md` beside it — **read both before touching the mixer or booth** |
 | Radio, scanner, KAIA//RX | `docs/03-architecture/radio.md` — **read before touching `utils/radio/`** |
@@ -1993,6 +1998,25 @@ Two rules added 31 Oct, each measured before it went in — keep both:
   the *train* targets. Starkind was 49%. Whole windows are dropped in a stable hash order, windows
   holding a reviewed target last, so a rebuild drops the same ones. `targets_by_person` in
   `build_report.json` counts train targets only, after the cap.
+
+Added 3 Dec, after reading the targets the gate kept:
+
+- **An example holds the message she answered and nothing else.** A watched channel logs everything a person says; lines
+  more than `MERGE_GAP_S` (120 s) before the reply are not part of it (519 of 7,929 pairs held older talk). A turn that cites
+  a picture, file or page (`[shared …]`), or only points ("Kaia,", "thoughts kaia?"), is unseen context, not a prompt.
+- **A target names nobody and has no em dash.** The example's turns carry no names, and 237 of 1,432 targets addressed
+  someone by one; `speaker_names` and `without_names` take them out with the runtime's own vocative rule.
+- **Registers that belong to the dataset only** live in `kaia_quality.DATASET_REJECT` and `abstract()`: they decide what is
+  worth learning from, and must not move to `persona_register.py`, which the agent boards use at runtime.
+
+The first adapter (3 Dec, 847 targets, r=32) passed `05c` (0 of 19 interventions, stock 2) and was **not** an upgrade:
+replayed on 63 real turns with her full prompt and retrieval it read no more like her, and the fact probes fell from 33/42 to
+27/42 (an invented quote attributed, a false premise accepted, Pixel made biological). Judge an adapter by `replay_turns.py`
+with the probes, the stock model on the same turns, not by `05c` alone. About half of the targets the gate keeps are
+the butler and analyst voice in plain words, which no vocabulary rule names; a model's reading of them goes in
+`review.jsonl` with `"by"` set, and `01g_review.py` still offers those targets to a person, whose decision replaces it.
+The export writes the vision projector (`mmproj.gguf`) beside the model and the Modelfile has two `FROM` lines: a text-only
+merge swapped in for `gemma3:12b` would answer every picture blind.
 
 Only `*.py`, `Modelfile` and the directory skeletons are tracked. `dataset/`, `output/`,
 `checkpoints/`, `llama.cpp/` and every `.gguf`/`.safetensors` are git-ignored — the corpus is real
