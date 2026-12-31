@@ -109,6 +109,10 @@ def main() -> int:
         changed = {p: s for p, s in states.items() if s not in ("same", "gone")}
         for p, s in changed.items():
             print(f"{s:14} {p}")
+        # Copies kept under another name: `pull` renews them, and nothing else would say they are old.
+        for src_rel, dst_rel in m.get("reference", {}).items():
+            if not a.paths and (up / src_rel).is_file() and _sha(HERE / dst_rel) != _sha(up / src_rel):
+                print(f"{'old reference':14} {dst_rel}  (pull renews it)")
         print(f"{len(states) - len(changed)} shared files identical, {len(changed)} differ  (Kaiacord: {up})")
         return 1 if any(s == "conflict" for s in changed.values()) else 0
 
